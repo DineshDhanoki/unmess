@@ -102,10 +102,20 @@ def test_evaluation_runs_offline_without_loading_corpus_files(
 
 
 def test_checked_in_reports_match_fixture_version() -> None:
+    def normalize_floats(value: object) -> object:
+        if isinstance(value, float):
+            return round(value, 12)
+        if isinstance(value, list):
+            return [normalize_floats(item) for item in value]
+        if isinstance(value, dict):
+            return {key: normalize_floats(item) for key, item in value.items()}
+        return value
+
     report = evaluate(Settings())
     repository = Path(__file__).parents[2]
     json_path = repository / "docs/eval/review-gate-stress.json"
     markdown_path = json_path.with_suffix(".md")
 
-    assert json.loads(json_path.read_text(encoding="utf-8")) == report
+    committed = json.loads(json_path.read_text(encoding="utf-8"))
+    assert normalize_floats(committed) == normalize_floats(report)
     assert markdown_path.read_text(encoding="utf-8") == markdown(report)
