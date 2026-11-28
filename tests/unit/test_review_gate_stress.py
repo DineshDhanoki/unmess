@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -59,11 +60,52 @@ def test_evaluation_runs_offline_without_loading_corpus_files(
     monkeypatch.setattr(Path, "open", no_read)
     report = evaluate(settings)
     assert report["split"] == "dev"
-    assert report["overall"]["pages"] == 36
-    assert report["overall"]["bad_pages"] == 18
+    overall = report["overall"]
+    assert (overall["pages"], overall["bad_pages"], overall["good_pages"]) == (36, 18, 18)
+    assert (
+        overall["true_positive"],
+        overall["false_positive"],
+        overall["false_negative"],
+        overall["true_negative"],
+    ) == (6, 0, 12, 18)
+    assert overall["precision"] == 1.0
+    assert overall["recall"] == pytest.approx(1 / 3)
+    assert {
+        category: (
+            metrics["true_positive"],
+            metrics["false_positive"],
+            metrics["false_negative"],
+            metrics["true_negative"],
+        )
+        for category, metrics in report["categories"].items()
+    } == {
+        "ocr_corruption": (3, 0, 0, 3),
+        "wrong_table_cells": (0, 0, 3, 3),
+        "missed_line_items": (0, 0, 3, 3),
+        "bilingual_field_errors": (0, 0, 3, 3),
+        "empty_parse": (3, 0, 0, 3),
+        "misleading_confidence": (0, 0, 3, 3),
+    }
     assert report["failures"] == [
-        row["case_id"] for row in report["cases"] if row["bad"] != row["flagged"]
+        f"{category}-{size}-fault"
+        for size in (3, 5, 8)
+        for category in (
+            "wrong_table_cells",
+            "missed_line_items",
+            "bilingual_field_errors",
+            "misleading_confidence",
+        )
     ]
     rendered = markdown(report)
     assert all(case_id in rendered for case_id in report["failures"])
     assert all(category in rendered for category in CATEGORIES)
+
+
+def test_checked_in_reports_match_fixture_version() -> None:
+    report = evaluate(Settings())
+    repository = Path(__file__).parents[2]
+    json_path = repository / "docs/eval/review-gate-stress.json"
+    markdown_path = json_path.with_suffix(".md")
+
+    assert json.loads(json_path.read_text(encoding="utf-8")) == report
+    assert markdown_path.read_text(encoding="utf-8") == markdown(report)
