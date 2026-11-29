@@ -41,3 +41,15 @@ No Phase 3 DEV result had been produced when these choices were recorded.
 - Stopped tuning. Citation accuracy remained 46/50 because Docling emitted four figure regions as
   table fragments. Suppressing one-cell tables could hide those errors but would also discard valid
   small tables without generic evidence, so the failure is retained and reported.
+
+## 2026-11-30 — evaluator correction (no tuning)
+
+- Added a deterministic DEV runner that exercises `chunk_pages` rather than scoring intermediate
+  table fragments, and calls the real `fixed_chunks` baseline rather than inferring its result from
+  document length.
+- On parser-independent synthetic inputs, Unmess split 0/46 reference tables versus 12/46 for the
+  fixed-window baseline, cited 46/46 emitted table chunks correctly, improved spanning-table cell
+  F1 from 0.750 to 1.000, and made 0/17 false merges.
+- No stitch configuration, threshold, fixture, criterion, or frozen Phase 2 file changed. The
+  earlier parser-dependent 46/50 citation result remains published separately and still fails its
+  preregistered citation threshold.
