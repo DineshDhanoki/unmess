@@ -1,5 +1,15 @@
 # Phase 2e DEV-only tuning log
 
+## 2026-11-30 — post-parse escalation stress matrix (no tuning)
+
+- Added six deterministic adapter scenarios around the real `PageRouter`: an accepted control,
+  first-pass failure and low-quality triggers that recover, the same triggers with unavailable or
+  still-poor VLM results, and a direct-to-VLM unavailable control.
+- Four scenarios escalated, two cleared the final review gate, and three final pages remained
+  flagged. These are trigger/outcome counts, not measured accuracy improvements.
+- No threshold, score weight, routing rule, model setting, frozen Phase 2 artifact, or sealed-test
+  input changed.
+
 The test-run criteria were committed first in `e4e6a83`. No test ground truth or test result
 was read. The bad-page definition remained composite accuracy `< 0.90`; the existing review
 threshold remained `0.70`.

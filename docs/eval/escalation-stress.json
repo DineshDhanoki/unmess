@@ -1,0 +1,170 @@
+{
+  "fixture_version": 1,
+  "split": "dev",
+  "offline": true,
+  "settings": {
+    "quality_review_threshold": 0.7
+  },
+  "summary": {
+    "scenarios": 6,
+    "escalated": 4,
+    "recovered": 2,
+    "fallback_unavailable": 1,
+    "direct_vlm_unavailable": 1,
+    "flagged_for_review": 3
+  },
+  "scenarios": [
+    {
+      "scenario_id": "acceptable_first_pass",
+      "expected_trigger": "none",
+      "first_parser": "pymupdf",
+      "first_success": true,
+      "first_quality_score": 1.0,
+      "attempts": [
+        "pymupdf"
+      ],
+      "escalated": false,
+      "final_parser": "pymupdf",
+      "final_success": true,
+      "final_quality_score": 1.0,
+      "flagged_for_review": false,
+      "review_reasons": [],
+      "previous_attempt_preserved": false,
+      "outcome": "accepted_first_pass",
+      "parser_calls": {
+        "pymupdf": 1,
+        "docling": 0,
+        "vlm": 0
+      }
+    },
+    {
+      "scenario_id": "first_pass_failure_recovered",
+      "expected_trigger": "failure",
+      "first_parser": "pymupdf",
+      "first_success": false,
+      "first_quality_score": 0.0,
+      "attempts": [
+        "pymupdf",
+        "vlm"
+      ],
+      "escalated": true,
+      "final_parser": "vlm",
+      "final_success": true,
+      "final_quality_score": 1.0,
+      "flagged_for_review": false,
+      "review_reasons": [],
+      "previous_attempt_preserved": true,
+      "outcome": "recovered",
+      "parser_calls": {
+        "pymupdf": 1,
+        "docling": 0,
+        "vlm": 1
+      }
+    },
+    {
+      "scenario_id": "first_pass_low_quality_recovered",
+      "expected_trigger": "low_quality",
+      "first_parser": "pymupdf",
+      "first_success": true,
+      "first_quality_score": 0.5333333333333333,
+      "attempts": [
+        "pymupdf",
+        "vlm"
+      ],
+      "escalated": true,
+      "final_parser": "vlm",
+      "final_success": true,
+      "final_quality_score": 1.0,
+      "flagged_for_review": false,
+      "review_reasons": [],
+      "previous_attempt_preserved": true,
+      "outcome": "recovered",
+      "parser_calls": {
+        "pymupdf": 1,
+        "docling": 0,
+        "vlm": 1
+      }
+    },
+    {
+      "scenario_id": "first_pass_failure_vlm_unavailable",
+      "expected_trigger": "failure",
+      "first_parser": "pymupdf",
+      "first_success": false,
+      "first_quality_score": 0.0,
+      "attempts": [
+        "pymupdf",
+        "vlm"
+      ],
+      "escalated": true,
+      "final_parser": "vlm",
+      "final_success": false,
+      "final_quality_score": 0.0,
+      "flagged_for_review": true,
+      "review_reasons": [
+        "parser_failed",
+        "below_quality_threshold",
+        "empty_text"
+      ],
+      "previous_attempt_preserved": true,
+      "outcome": "fallback_unavailable",
+      "parser_calls": {
+        "pymupdf": 1,
+        "docling": 0,
+        "vlm": 1
+      }
+    },
+    {
+      "scenario_id": "first_pass_low_quality_still_poor",
+      "expected_trigger": "low_quality",
+      "first_parser": "pymupdf",
+      "first_success": true,
+      "first_quality_score": 0.5333333333333333,
+      "attempts": [
+        "pymupdf",
+        "vlm"
+      ],
+      "escalated": true,
+      "final_parser": "vlm",
+      "final_success": true,
+      "final_quality_score": 0.6666666666666667,
+      "flagged_for_review": true,
+      "review_reasons": [
+        "below_quality_threshold"
+      ],
+      "previous_attempt_preserved": true,
+      "outcome": "escalated_but_review_required",
+      "parser_calls": {
+        "pymupdf": 1,
+        "docling": 0,
+        "vlm": 1
+      }
+    },
+    {
+      "scenario_id": "direct_vlm_unavailable",
+      "expected_trigger": "direct_vlm",
+      "first_parser": "vlm",
+      "first_success": false,
+      "first_quality_score": 0.0,
+      "attempts": [
+        "vlm"
+      ],
+      "escalated": false,
+      "final_parser": "vlm",
+      "final_success": false,
+      "final_quality_score": 0.0,
+      "flagged_for_review": true,
+      "review_reasons": [
+        "parser_failed",
+        "below_quality_threshold",
+        "empty_text"
+      ],
+      "previous_attempt_preserved": false,
+      "outcome": "direct_vlm_unavailable",
+      "parser_calls": {
+        "pymupdf": 0,
+        "docling": 0,
+        "vlm": 1
+      }
+    }
+  ]
+}
