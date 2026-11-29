@@ -21,3 +21,13 @@ locally; missing Docling or Ollama is reported as failed pages, not omitted.
 Phase 2c compares the original 28 DEV documents, 15 new DEV documents, and their combined
 43-document set. It adds all-page CER/WER, VLM-every-page, and metric-specific denominators.
 The expanded test ground truth is not read until a new threshold freeze is approved.
+
+The post-parse escalation path has a separate offline DEV stress matrix. Regenerate its JSON and
+Markdown reports without parser models or document reads with:
+
+```bash
+uv run python -m eval.escalation_stress
+```
+
+The matrix proves routing and final review behavior for first-pass failure, low-quality output,
+local VLM recovery, and unavailable/still-poor VLM outcomes. It does not claim an accuracy gain.
