@@ -5,6 +5,7 @@ import pymupdf
 from PIL import Image, ImageDraw
 
 from unmess.config import Settings
+from unmess.observability import TimingTrace
 from unmess.parsing.base import ParsedPage
 from unmess.parsing.page_features import PageFeatures, inspect_page
 from unmess.parsing.router import PageRouter
@@ -54,6 +55,63 @@ def test_clean_page_uses_fast_path() -> None:
     assert page.parser_name == "pymupdf"
     assert page.route_reason == "clean_digital_text"
     assert [fast.calls, heavy.calls, vision.calls] == [1, 0, 0]
+
+
+def test_default_parsers_are_created_only_when_selected() -> None:
+    created: list[str] = []
+
+    def factory(name: str, text: str) -> StubParser:
+        created.append(name)
+        return StubParser(name, text)
+
+    text = "A digital page with enough embedded text for extraction."
+    trace = TimingTrace()
+    router = PageRouter(
+        Settings(),
+        feature_provider=lambda _pdf, _page: features(text),
+        parser_factories={
+            "pymupdf": lambda: factory("pymupdf", text),
+            "docling": lambda: factory("docling", text),
+            "vlm": lambda: factory("vlm", text),
+        },
+        trace=trace,
+    )
+
+    first = router.parse_page(Path("sample.pdf"), 1)
+    second = router.parse_page(Path("sample.pdf"), 2)
+
+    assert created == ["pymupdf"]
+    assert [span.name for span in trace.spans].count("parser_startup") == 1
+    assert any(
+        span.name == "page_parse" and span.attributes["cold"] is True for span in first.timing_spans
+    )
+    assert any(
+        span.name == "page_parse" and span.attributes["cold"] is False
+        for span in second.timing_spans
+    )
+
+
+def test_fallback_trace_records_lazy_model_first_use() -> None:
+    text = "Recovered text from the page"
+    router = PageRouter(
+        Settings(),
+        StubParser("pymupdf", "", success=False),
+        StubParser("docling", "", success=False),
+        feature_provider=lambda _pdf, _page: features(table=0.8),
+        parser_factories={"vlm": lambda: StubParser("vlm", text)},
+    )
+
+    page = router.parse_page(Path("sample.pdf"), 1)
+    names = [span.name for span in page.timing_spans]
+
+    assert names.count("fallback") == 1
+    cold_models = [
+        span.attributes["parser"]
+        for span in page.timing_spans
+        if span.name == "model_startup_or_cache_load"
+    ]
+    assert cold_models == ["docling", "vlm"]
+    assert page.parser_name == "vlm"
 
 
 def test_table_routes_docling_and_escalates_once_on_failure() -> None:

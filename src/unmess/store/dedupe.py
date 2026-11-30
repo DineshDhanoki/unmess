@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from unmess.chunking.schema import ChunkRecord
+from unmess.observability import TimingTrace
 
 
 def hash_file(path: Path) -> str:
@@ -43,7 +44,20 @@ class DedupeStore:
     def __init__(self) -> None:
         self._documents: dict[str, _DocumentState] = {}
 
-    def plan(self, document_id: str, file_hash: str, page_hashes: dict[int, str]) -> IngestPlan:
+    def plan(
+        self,
+        document_id: str,
+        file_hash: str,
+        page_hashes: dict[int, str],
+        *,
+        trace: TimingTrace | None = None,
+    ) -> IngestPlan:
+        if trace is not None:
+            with trace.span("storage", operation="plan", document_id=document_id):
+                return self._plan(document_id, file_hash, page_hashes)
+        return self._plan(document_id, file_hash, page_hashes)
+
+    def _plan(self, document_id: str, file_hash: str, page_hashes: dict[int, str]) -> IngestPlan:
         previous = self._documents.get(document_id)
         if previous is None:
             return IngestPlan(False, tuple(sorted(page_hashes)), ())
@@ -67,6 +81,22 @@ class DedupeStore:
         return IngestPlan(False, changed, removals)
 
     def commit(
+        self,
+        document_id: str,
+        file_hash: str,
+        page_hashes: dict[int, str],
+        chunks: list[ChunkRecord],
+        plan: IngestPlan,
+        *,
+        trace: TimingTrace | None = None,
+    ) -> None:
+        if trace is not None:
+            with trace.span("storage", operation="commit", document_id=document_id):
+                self._commit(document_id, file_hash, page_hashes, chunks, plan)
+            return
+        self._commit(document_id, file_hash, page_hashes, chunks, plan)
+
+    def _commit(
         self,
         document_id: str,
         file_hash: str,

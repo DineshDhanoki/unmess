@@ -9,6 +9,7 @@ from unmess.chunking.tables import (
     stitch_fragments,
 )
 from unmess.models import BBox, Block, Cell, Table
+from unmess.observability import TimingTrace
 from unmess.parsing.base import ParsedPage
 from unmess.store.dedupe import DedupeStore
 
@@ -185,3 +186,18 @@ def test_dedupe_noop_and_changed_page_only() -> None:
     assert changed.remove_chunk_ids == ("b",)
     store.commit("doc", "file-2", {1: "page-1", 2: "page-2-new"}, [_chunk("c", 2)], changed)
     assert tuple(chunk.chunk_id for chunk in store.chunks("doc")) == ("a", "c")
+
+
+def test_chunking_and_storage_emit_structured_spans() -> None:
+    trace = TimingTrace()
+    page = ParsedPage(1, "pymupdf")
+    chunks = chunk_pages([page], file_hash="file", page_hashes={1: "page"}, trace=trace)
+    store = DedupeStore()
+    plan = store.plan("doc", "file", {1: "page"}, trace=trace)
+    store.commit("doc", "file", {1: "page"}, chunks, plan, trace=trace)
+
+    assert [span.name for span in trace.spans] == ["chunking", "storage", "storage"]
+    assert [span.attributes.get("operation") for span in trace.spans[1:]] == [
+        "plan",
+        "commit",
+    ]
