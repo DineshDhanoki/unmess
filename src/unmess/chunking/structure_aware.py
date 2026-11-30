@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from unmess.chunking.schema import ChunkRecord, content_hash
 from unmess.chunking.tables import DEFAULT_STITCH_CONFIG, StitchConfig, stitch_document_tables
 from unmess.models import BBox, Block
+from unmess.observability import TimingTrace
 from unmess.parsing.base import ParsedPage
 
 
@@ -122,7 +123,7 @@ def _text_chunk(
     )
 
 
-def chunk_pages(
+def _chunk_pages(
     pages: list[ParsedPage],
     *,
     file_hash: str,
@@ -172,3 +173,30 @@ def chunk_pages(
             )
         )
     return sorted(chunks, key=lambda chunk: (chunk.page_numbers[0], chunk.kind, chunk.chunk_id))
+
+
+def chunk_pages(
+    pages: list[ParsedPage],
+    *,
+    file_hash: str,
+    page_hashes: dict[int, str],
+    config: ChunkingConfig = DEFAULT_CHUNKING_CONFIG,
+    stitch_config: StitchConfig = DEFAULT_STITCH_CONFIG,
+    trace: TimingTrace | None = None,
+) -> list[ChunkRecord]:
+    if trace is None:
+        return _chunk_pages(
+            pages,
+            file_hash=file_hash,
+            page_hashes=page_hashes,
+            config=config,
+            stitch_config=stitch_config,
+        )
+    with trace.span("chunking", pages=len(pages)):
+        return _chunk_pages(
+            pages,
+            file_hash=file_hash,
+            page_hashes=page_hashes,
+            config=config,
+            stitch_config=stitch_config,
+        )

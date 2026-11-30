@@ -1,0 +1,1163 @@
+{
+  "run_date_utc": "2026-11-30T21:15:32.303892+00:00",
+  "environment": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "python": "3.12.13",
+    "model_revision": "qwen2.5vl",
+    "prompt_version": "phase2e-v3",
+    "model_calls": "disabled",
+    "model_downloads": "disabled; local-only policy",
+    "runs_per_mode": {
+      "cold": 1,
+      "warm": 1
+    }
+  },
+  "fixtures": [
+    {
+      "path": "eval/datasets/pdf/synthetic-clean-00.pdf",
+      "sha256": "f02c1f786c64fd8ceff3e0def82297a28c46b7838cfc70c4f14c92b70e66dbde"
+    },
+    {
+      "path": "eval/datasets/pdf/synthetic-bilingual-00.pdf",
+      "sha256": "cb1f68b95829b56aabb3d86e3911c6fd8ff1b1ff6ce4f99fcdb5d7205be5f150"
+    },
+    {
+      "path": "eval/datasets/pdf/synthetic-receipt-00.pdf",
+      "sha256": "29ba8189f78882262043df6a971dc3c55d040055d668bdc82e46bd2bfcd76696"
+    }
+  ],
+  "modes": {
+    "eager_reference": {
+      "initialization": "eager_reference",
+      "initialized_parsers": [
+        "docling",
+        "pymupdf",
+        "vlm"
+      ],
+      "cold": {
+        "wall_time_s": 0.1097918750019744,
+        "peak_memory_bytes": 1145479,
+        "cache_hits": {
+          "parser": 0,
+          "storage": 0
+        },
+        "outcome": {
+          "pages": 3,
+          "failures": 1,
+          "parsers": [
+            "pymupdf",
+            "vlm",
+            "pymupdf"
+          ],
+          "quality_scores": [
+            0.9500000000000001,
+            0.0,
+            0.9500000000000001
+          ],
+          "review_reasons": [
+            [],
+            [
+              "parser_failed",
+              "below_quality_threshold",
+              "empty_text"
+            ],
+            []
+          ],
+          "chunk_hashes": [
+            "709963c52c4dabd3ed20f168be4e91f1b046527f05f79feec95b004b9268ac16",
+            "b69c4b493c2f20e4498530f54d1ec3c99b441c6715d4df7d993ec4be865a93d2"
+          ]
+        },
+        "span_totals_s": {
+          "parser_startup": 8.62503657117486e-06,
+          "feature_extraction": 0.09144616808043793,
+          "parser_selection": 8.04202863946557e-06,
+          "page_parse": 0.014069334021769464,
+          "quality_checks": 0.0003475009580142796,
+          "chunking": 0.00029274995904415846,
+          "storage": 2.420798409730196e-05,
+          "model_startup_or_cache_load": 0.012330790981650352
+        },
+        "spans": [
+          {
+            "name": "parser_startup",
+            "duration_s": 1.2500095181167126e-06,
+            "attributes": {
+              "parser": "pymupdf",
+              "model_downloads": "disabled"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "parser_startup",
+            "duration_s": 2.374988980591297e-06,
+            "attributes": {
+              "parser": "docling",
+              "model_downloads": "disabled"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "parser_startup",
+            "duration_s": 5.00003807246685e-06,
+            "attributes": {
+              "parser": "vlm",
+              "model_downloads": "disabled"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "feature_extraction",
+            "duration_s": 0.02157641702797264,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "parser_selection",
+            "duration_s": 3.541994374245405e-06,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "page_parse",
+            "duration_s": 0.0009012090158648789,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "cold": true
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 0.00011812499724328518,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "phase": "score"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 4.633399657905102e-05,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "phase": "review"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "chunking",
+            "duration_s": 0.00014820799697190523,
+            "attributes": {
+              "pages": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 4.29095234721899e-06,
+            "attributes": {
+              "operation": "plan",
+              "document_id": "synthetic-clean-00"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 4.00003045797348e-06,
+            "attributes": {
+              "operation": "commit",
+              "document_id": "synthetic-clean-00"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "feature_extraction",
+            "duration_s": 0.05026366701349616,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "parser_selection",
+            "duration_s": 2.6249908842146397e-06,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "page_parse",
+            "duration_s": 0.012324333016294986,
+            "attributes": {
+              "page": 1,
+              "parser": "vlm",
+              "cold": true
+            },
+            "status": "ok"
+          },
+          {
+            "name": "model_startup_or_cache_load",
+            "duration_s": 0.012330790981650352,
+            "attributes": {
+              "parser": "vlm",
+              "includes_first_page_parse": true,
+              "model_downloads": "disabled"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 1.708301715552807e-05,
+            "attributes": {
+              "page": 1,
+              "parser": "vlm",
+              "phase": "score"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 1.5124969650059938e-05,
+            "attributes": {
+              "page": 1,
+              "parser": "vlm",
+              "phase": "review"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "chunking",
+            "duration_s": 1.3624958228319883e-05,
+            "attributes": {
+              "pages": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 4.167028237134218e-06,
+            "attributes": {
+              "operation": "plan",
+              "document_id": "synthetic-bilingual-00"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 4.875008016824722e-06,
+            "attributes": {
+              "operation": "commit",
+              "document_id": "synthetic-bilingual-00"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "feature_extraction",
+            "duration_s": 0.01960608403896913,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "parser_selection",
+            "duration_s": 1.8750433810055256e-06,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "page_parse",
+            "duration_s": 0.0008437919896095991,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "cold": false
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 0.00011241697939112782,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "phase": "score"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 3.8416997995227575e-05,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "phase": "review"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "chunking",
+            "duration_s": 0.00013091700384393334,
+            "attributes": {
+              "pages": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 3.4999684430658817e-06,
+            "attributes": {
+              "operation": "plan",
+              "document_id": "synthetic-receipt-00"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 3.374996595084667e-06,
+            "attributes": {
+              "operation": "commit",
+              "document_id": "synthetic-receipt-00"
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      "warm": {
+        "wall_time_s": 0.10378466703696176,
+        "peak_memory_bytes": 1107955,
+        "cache_hits": {
+          "parser": 0,
+          "storage": 3
+        },
+        "outcome": {
+          "pages": 3,
+          "failures": 1,
+          "parsers": [
+            "pymupdf",
+            "vlm",
+            "pymupdf"
+          ],
+          "quality_scores": [
+            0.9500000000000001,
+            0.0,
+            0.9500000000000001
+          ],
+          "review_reasons": [
+            [],
+            [
+              "parser_failed",
+              "below_quality_threshold",
+              "empty_text"
+            ],
+            []
+          ],
+          "chunk_hashes": [
+            "709963c52c4dabd3ed20f168be4e91f1b046527f05f79feec95b004b9268ac16",
+            "b69c4b493c2f20e4498530f54d1ec3c99b441c6715d4df7d993ec4be865a93d2"
+          ]
+        },
+        "span_totals_s": {
+          "feature_extraction": 0.08811433298978955,
+          "parser_selection": 3.4999684430658817e-06,
+          "page_parse": 0.013903292070608586,
+          "quality_checks": 0.0003257078933529556,
+          "chunking": 0.00027079094434157014,
+          "storage": 1.1041003745049238e-05
+        },
+        "spans": [
+          {
+            "name": "feature_extraction",
+            "duration_s": 0.019520875008311123,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "parser_selection",
+            "duration_s": 1.3750395737588406e-06,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "page_parse",
+            "duration_s": 0.0007952080341055989,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "cold": false
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 0.00010916602332144976,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "phase": "score"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 4.258396802470088e-05,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "phase": "review"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "chunking",
+            "duration_s": 0.00013729097554460168,
+            "attributes": {
+              "pages": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 3.5840203054249287e-06,
+            "attributes": {
+              "operation": "plan",
+              "document_id": "synthetic-clean-00"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 4.1601015254855156e-07,
+            "attributes": {
+              "operation": "commit",
+              "document_id": "synthetic-clean-00"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "feature_extraction",
+            "duration_s": 0.04902737500378862,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "parser_selection",
+            "duration_s": 8.329516276717186e-07,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "page_parse",
+            "duration_s": 0.012252709013409913,
+            "attributes": {
+              "page": 1,
+              "parser": "vlm",
+              "cold": false
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 1.5290977898985147e-05,
+            "attributes": {
+              "page": 1,
+              "parser": "vlm",
+              "phase": "score"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 1.087499549612403e-05,
+            "attributes": {
+              "page": 1,
+              "parser": "vlm",
+              "phase": "review"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "chunking",
+            "duration_s": 1.4874967746436596e-05,
+            "attributes": {
+              "pages": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 3.7499703466892242e-06,
+            "attributes": {
+              "operation": "plan",
+              "document_id": "synthetic-bilingual-00"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 5.00003807246685e-07,
+            "attributes": {
+              "operation": "commit",
+              "document_id": "synthetic-bilingual-00"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "feature_extraction",
+            "duration_s": 0.019566082977689803,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "parser_selection",
+            "duration_s": 1.2919772416353226e-06,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "page_parse",
+            "duration_s": 0.0008553750230930746,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "cold": false
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 0.00010249996557831764,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "phase": "score"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 4.5291963033378124e-05,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "phase": "review"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "chunking",
+            "duration_s": 0.00011862500105053186,
+            "attributes": {
+              "pages": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 2.4579931050539017e-06,
+            "attributes": {
+              "operation": "plan",
+              "document_id": "synthetic-receipt-00"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 3.3300602808594704e-07,
+            "attributes": {
+              "operation": "commit",
+              "document_id": "synthetic-receipt-00"
+            },
+            "status": "ok"
+          }
+        ]
+      }
+    },
+    "lazy": {
+      "initialization": "lazy",
+      "initialized_parsers": [
+        "pymupdf",
+        "vlm"
+      ],
+      "cold": {
+        "wall_time_s": 0.10319504200015217,
+        "peak_memory_bytes": 1111867,
+        "cache_hits": {
+          "parser": 0,
+          "storage": 0
+        },
+        "outcome": {
+          "pages": 3,
+          "failures": 1,
+          "parsers": [
+            "pymupdf",
+            "vlm",
+            "pymupdf"
+          ],
+          "quality_scores": [
+            0.9500000000000001,
+            0.0,
+            0.9500000000000001
+          ],
+          "review_reasons": [
+            [],
+            [
+              "parser_failed",
+              "below_quality_threshold",
+              "empty_text"
+            ],
+            []
+          ],
+          "chunk_hashes": [
+            "709963c52c4dabd3ed20f168be4e91f1b046527f05f79feec95b004b9268ac16",
+            "b69c4b493c2f20e4498530f54d1ec3c99b441c6715d4df7d993ec4be865a93d2"
+          ]
+        },
+        "span_totals_s": {
+          "feature_extraction": 0.08725566696375608,
+          "parser_selection": 3.875000402331352e-06,
+          "parser_startup": 8.373986929655075e-06,
+          "page_parse": 0.013863457890693098,
+          "quality_checks": 0.00033341703237965703,
+          "chunking": 0.0002714169677346945,
+          "storage": 2.033199416473508e-05,
+          "model_startup_or_cache_load": 0.012096041988115758
+        },
+        "spans": [
+          {
+            "name": "feature_extraction",
+            "duration_s": 0.01930583396460861,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "parser_selection",
+            "duration_s": 1.5409896150231361e-06,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "parser_startup",
+            "duration_s": 9.160139597952366e-07,
+            "attributes": {
+              "parser": "pymupdf",
+              "model_downloads": "disabled"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "page_parse",
+            "duration_s": 0.0009438329725526273,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "cold": true
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 0.00011033396003767848,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "phase": "score"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 4.4000043999403715e-05,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "phase": "review"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "chunking",
+            "duration_s": 0.00013633299386128783,
+            "attributes": {
+              "pages": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 3.0829687602818012e-06,
+            "attributes": {
+              "operation": "plan",
+              "document_id": "synthetic-clean-00"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 3.7080026231706142e-06,
+            "attributes": {
+              "operation": "commit",
+              "document_id": "synthetic-clean-00"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "feature_extraction",
+            "duration_s": 0.04873999999836087,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "parser_selection",
+            "duration_s": 8.750357665121555e-07,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "parser_startup",
+            "duration_s": 7.4579729698598385e-06,
+            "attributes": {
+              "parser": "vlm",
+              "model_downloads": "disabled"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "page_parse",
+            "duration_s": 0.01209070795448497,
+            "attributes": {
+              "page": 1,
+              "parser": "vlm",
+              "cold": true
+            },
+            "status": "ok"
+          },
+          {
+            "name": "model_startup_or_cache_load",
+            "duration_s": 0.012096041988115758,
+            "attributes": {
+              "parser": "vlm",
+              "includes_first_page_parse": true,
+              "model_downloads": "disabled"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 1.5125027857720852e-05,
+            "attributes": {
+              "page": 1,
+              "parser": "vlm",
+              "phase": "score"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 1.1041993275284767e-05,
+            "attributes": {
+              "page": 1,
+              "parser": "vlm",
+              "phase": "review"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "chunking",
+            "duration_s": 1.4208955690264702e-05,
+            "attributes": {
+              "pages": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 4.04199818149209e-06,
+            "attributes": {
+              "operation": "plan",
+              "document_id": "synthetic-bilingual-00"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 3.5410048440098763e-06,
+            "attributes": {
+              "operation": "commit",
+              "document_id": "synthetic-bilingual-00"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "feature_extraction",
+            "duration_s": 0.019209833000786602,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "parser_selection",
+            "duration_s": 1.4589750207960606e-06,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "page_parse",
+            "duration_s": 0.0008289169636555016,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "cold": false
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 0.00011012499453499913,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "phase": "score"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 4.2791012674570084e-05,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "phase": "review"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "chunking",
+            "duration_s": 0.00012087501818314195,
+            "attributes": {
+              "pages": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 2.874992787837982e-06,
+            "attributes": {
+              "operation": "plan",
+              "document_id": "synthetic-receipt-00"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 3.0830269679427147e-06,
+            "attributes": {
+              "operation": "commit",
+              "document_id": "synthetic-receipt-00"
+            },
+            "status": "ok"
+          }
+        ]
+      },
+      "warm": {
+        "wall_time_s": 0.10381912504089996,
+        "peak_memory_bytes": 1107431,
+        "cache_hits": {
+          "parser": 0,
+          "storage": 3
+        },
+        "outcome": {
+          "pages": 3,
+          "failures": 1,
+          "parsers": [
+            "pymupdf",
+            "vlm",
+            "pymupdf"
+          ],
+          "quality_scores": [
+            0.9500000000000001,
+            0.0,
+            0.9500000000000001
+          ],
+          "review_reasons": [
+            [],
+            [
+              "parser_failed",
+              "below_quality_threshold",
+              "empty_text"
+            ],
+            []
+          ],
+          "chunk_hashes": [
+            "709963c52c4dabd3ed20f168be4e91f1b046527f05f79feec95b004b9268ac16",
+            "b69c4b493c2f20e4498530f54d1ec3c99b441c6715d4df7d993ec4be865a93d2"
+          ]
+        },
+        "span_totals_s": {
+          "feature_extraction": 0.08819795900490135,
+          "parser_selection": 2.9990333132445812e-06,
+          "page_parse": 0.013911416986957192,
+          "quality_checks": 0.0003202499938197434,
+          "chunking": 0.0002466249861754477,
+          "storage": 9.874987881630659e-06
+        },
+        "spans": [
+          {
+            "name": "feature_extraction",
+            "duration_s": 0.019481875002384186,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "parser_selection",
+            "duration_s": 1.1249794624745846e-06,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "page_parse",
+            "duration_s": 0.0008021669927984476,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "cold": false
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 0.00010579201625660062,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "phase": "score"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 4.0457991417497396e-05,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "phase": "review"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "chunking",
+            "duration_s": 0.0001117499778047204,
+            "attributes": {
+              "pages": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 2.792046871036291e-06,
+            "attributes": {
+              "operation": "plan",
+              "document_id": "synthetic-clean-00"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 3.7497375160455704e-07,
+            "attributes": {
+              "operation": "commit",
+              "document_id": "synthetic-clean-00"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "feature_extraction",
+            "duration_s": 0.04909149999730289,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "parser_selection",
+            "duration_s": 7.080379873514175e-07,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "page_parse",
+            "duration_s": 0.012264583026990294,
+            "attributes": {
+              "page": 1,
+              "parser": "vlm",
+              "cold": false
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 1.49579718708992e-05,
+            "attributes": {
+              "page": 1,
+              "parser": "vlm",
+              "phase": "score"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 9.083014447242022e-06,
+            "attributes": {
+              "page": 1,
+              "parser": "vlm",
+              "phase": "review"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "chunking",
+            "duration_s": 1.4124962035566568e-05,
+            "attributes": {
+              "pages": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 3.374996595084667e-06,
+            "attributes": {
+              "operation": "plan",
+              "document_id": "synthetic-bilingual-00"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 4.169996827840805e-07,
+            "attributes": {
+              "operation": "commit",
+              "document_id": "synthetic-bilingual-00"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "feature_extraction",
+            "duration_s": 0.019624584005214274,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "parser_selection",
+            "duration_s": 1.166015863418579e-06,
+            "attributes": {
+              "page": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "page_parse",
+            "duration_s": 0.0008446669671684504,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "cold": false
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 0.0001080420333892107,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "phase": "score"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "quality_checks",
+            "duration_s": 4.191696643829346e-05,
+            "attributes": {
+              "page": 1,
+              "parser": "pymupdf",
+              "phase": "review"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "chunking",
+            "duration_s": 0.00012075004633516073,
+            "attributes": {
+              "pages": 1
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 2.6249908842146397e-06,
+            "attributes": {
+              "operation": "plan",
+              "document_id": "synthetic-receipt-00"
+            },
+            "status": "ok"
+          },
+          {
+            "name": "storage",
+            "duration_s": 2.9098009690642357e-07,
+            "attributes": {
+              "operation": "commit",
+              "document_id": "synthetic-receipt-00"
+            },
+            "status": "ok"
+          }
+        ]
+      }
+    }
+  },
+  "parity": {
+    "quality_and_failures": true,
+    "chunks": true
+  }
+}

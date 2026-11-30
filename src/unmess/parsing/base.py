@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Protocol
 
 from unmess.models import BBox, Block, Table
+from unmess.observability import TimingSpan
 
 
 @dataclass(frozen=True)
@@ -38,6 +39,7 @@ class ParsedPage:
     attempts: list[ParserAttempt] = field(default_factory=list)
     previous_attempt: "ParsedPage | None" = None
     cache_hit: bool = False
+    timing_spans: list[TimingSpan] = field(default_factory=list)
 
     @classmethod
     def failed(
