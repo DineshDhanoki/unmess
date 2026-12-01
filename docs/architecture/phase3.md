@@ -31,8 +31,16 @@ representation and retains the complete source chunk beside its vectors. Text ch
 section, optional local context, and Markdown. Table chunks additionally embed canonical structured
 JSON so neither the readable nor structured form is silently discarded. The BGE-M3 adapter loads
 only from a configured local directory with offline modes forced; model/revision, dimensions, and
-representation version travel with every result. Index persistence and retrieval are intentionally
-left to the next Phase 3b issue.
+representation version travel with every result. A local Qdrant adapter handles index persistence
+and retrieval.
+
+The Qdrant collection uses named dense and sparse vectors. Points use deterministic document/chunk
+UUIDs and retain the complete chunk payload. Document replacement upserts the current view before
+deleting stale point IDs. Search filters by an embedding-contract signature, retrieves independent
+dense and sparse candidate lists, and fuses their ranks with configurable RRF. Results preserve both
+component ranks/scores and reconstruct the original citation provenance. Incompatible collection
+schemas fail without destructive recreation. See [`docs/local-retrieval.md`](../local-retrieval.md)
+for setup, retry limitations, and the live integration command.
 
 Operator setup and the evidence boundary are documented in
 [`docs/local-embeddings.md`](../local-embeddings.md).

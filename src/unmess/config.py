@@ -16,6 +16,12 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     qdrant_url: HttpUrl = HttpUrl("http://localhost:6333")
     qdrant_collection: str = "unmess_chunks"
+    qdrant_dense_vector_name: str = "dense"
+    qdrant_sparse_vector_name: str = "sparse"
+    qdrant_timeout_s: int = Field(default=10, gt=0, le=300)
+    retrieval_candidate_limit: int = Field(default=50, gt=0, le=1000)
+    retrieval_default_limit: int = Field(default=10, gt=0, le=100)
+    retrieval_rrf_k: int = Field(default=60, gt=0, le=1000)
     ollama_url: HttpUrl = HttpUrl("http://localhost:11434")
     text_model: str = "qwen3"
     vision_model: str = "qwen2.5vl"
@@ -73,6 +79,8 @@ class Settings(BaseSettings):
         "embed_model_revision",
         "embed_device",
         "qdrant_collection",
+        "qdrant_dense_vector_name",
+        "qdrant_sparse_vector_name",
     )
     @classmethod
     def nonempty(cls, value: str) -> str:
@@ -92,4 +100,11 @@ class Settings(BaseSettings):
     def local_ollama_only(cls, value: HttpUrl) -> HttpUrl:
         if value.host not in {"localhost", "127.0.0.1", "::1", "host.docker.internal", "ollama"}:
             raise ValueError("Ollama must be on the local host or Compose network")
+        return value
+
+    @field_validator("qdrant_url")
+    @classmethod
+    def local_qdrant_only(cls, value: HttpUrl) -> HttpUrl:
+        if value.host not in {"localhost", "127.0.0.1", "::1", "host.docker.internal", "qdrant"}:
+            raise ValueError("Qdrant must be on the local host or Compose network")
         return value

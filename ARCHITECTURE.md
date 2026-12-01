@@ -10,9 +10,9 @@ component may make non-localhost network calls during document processing.
 ## Target data flow
 
 This is the intended end-to-end design, not a description of a running service. The repository
-currently contains parsing, routing, quality, chunking, provenance, optional local embedding, and
-evaluation components. The API, asynchronous ingestion service, vector persistence/search, UI, and
-MCP surface remain planned.
+currently contains parsing, routing, quality, chunking, provenance, optional local embedding, local
+Qdrant persistence/hybrid retrieval, and evaluation components. The API, asynchronous ingestion
+service, UI, and MCP surface remain planned.
 
 1. FastAPI validates an ingestion request, stores the source safely, enqueues an Arq job, and
    immediately returns a job identifier.
@@ -36,7 +36,8 @@ MCP surface remain planned.
 - `src/unmess/chunking`: document-aware chunks and table representations.
 - `src/unmess/provenance`: citation records and source highlighting.
 - `src/unmess/embeddings`: offline dense/sparse contracts and the optional local BGE-M3 adapter.
-- `src/unmess/store`, `retrieval`: dedupe plus planned vector persistence, fusion, and reranking.
+- `src/unmess/store`: in-memory hash/dedupe planning.
+- `src/unmess/retrieval`: Qdrant persistence, dense/sparse search, and RRF; reranking is planned.
 - `src/unmess/api`, `workers`: thin request layer and asynchronous CPU/GPU work.
 - `src/unmess/mcp_server`, `ui`: agent and human workflows.
 - `eval`: synthetic ground truth, baselines, metrics, and reproducible reports.
@@ -57,8 +58,10 @@ representation for both BGE-M3 outputs and keeps the source `ChunkRecord` beside
 representations include readable Markdown and canonical structured JSON. Model loading is disabled
 by default and requires a pre-populated local directory; the runtime forces offline dependency
 modes. Provider, pinned model revision, vector dimensions, representation version, and
-representation hash are explicit metadata. Qdrant persistence, RRF search, and retrieval-quality
-claims are not implemented by this slice.
+representation hash are explicit metadata. Qdrant stores both named vectors with the complete chunk
+payload. Search retrieves dense and sparse candidates independently and applies configurable RRF,
+while filtering out incompatible model/representation signatures. Retrieval-quality claims remain
+unimplemented until the registered evaluation slice.
 
 ## Phase 2 page routing and quality
 

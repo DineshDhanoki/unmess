@@ -13,6 +13,7 @@ from unmess.embeddings.schema import (
     DenseSparseBatch,
     EmbeddingMetadata,
     EncodedChunk,
+    EncodedQuery,
     SparseVector,
 )
 
@@ -36,11 +37,15 @@ class DenseSparseBackend(Protocol):
 
     def encode(self, texts: Sequence[str], *, batch_size: int) -> DenseSparseBatch: ...
 
+    def encode_queries(self, texts: Sequence[str], *, batch_size: int) -> DenseSparseBatch: ...
+
 
 class ChunkEncoder(Protocol):
     metadata: EmbeddingMetadata
 
     def encode_chunks(self, chunks: Sequence[ChunkRecord]) -> list[EncodedChunk]: ...
+
+    def encode_query(self, query: str) -> EncodedQuery: ...
 
 
 def chunk_embedding_text(chunk: ChunkRecord) -> str:
@@ -126,6 +131,26 @@ class LocalChunkEncoder:
             )
         ]
 
+    def encode_query(self, query: str) -> EncodedQuery:
+        normalized = query.strip()
+        if not normalized:
+            raise EncodingError("query must not be empty")
+        try:
+            batch = self.backend.encode_queries([normalized], batch_size=1)
+        except Exception as exc:
+            raise EncodingError(
+                f"{self.metadata.provider} failed to encode the query: {type(exc).__name__}"
+            ) from exc
+        if len(batch.dense) != 1 or len(batch.sparse) != 1:
+            raise EncodingError("embedding backend returned invalid query cardinality")
+        dense, sparse = batch.dense[0], batch.sparse[0]
+        return EncodedQuery(
+            dense=dense,
+            sparse=self._validated_vectors(dense, sparse),
+            metadata=self.metadata,
+            query_hash=content_hash(normalized),
+        )
+
     def _encoded(
         self,
         chunk: ChunkRecord,
@@ -133,6 +158,18 @@ class LocalChunkEncoder:
         dense: tuple[float, ...],
         sparse: dict[int, float],
     ) -> EncodedChunk:
+        sparse_vector = self._validated_vectors(dense, sparse)
+        return EncodedChunk(
+            chunk=chunk,
+            dense=dense,
+            sparse=sparse_vector,
+            metadata=self.metadata,
+            representation_hash=content_hash(text),
+        )
+
+    def _validated_vectors(
+        self, dense: tuple[float, ...], sparse: dict[int, float]
+    ) -> SparseVector:
         if len(dense) != self.metadata.dense_dimension:
             raise EncodingError(
                 f"dense dimension {len(dense)} does not match configured "
@@ -154,10 +191,4 @@ class LocalChunkEncoder:
             )
         except ValueError as exc:
             raise EncodingError(str(exc)) from exc
-        return EncodedChunk(
-            chunk=chunk,
-            dense=dense,
-            sparse=sparse_vector,
-            metadata=self.metadata,
-            representation_hash=content_hash(text),
-        )
+        return sparse_vector

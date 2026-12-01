@@ -54,8 +54,17 @@ class BGEM3Backend:
         self.max_length = max_length
 
     def encode(self, texts: Sequence[str], *, batch_size: int) -> DenseSparseBatch:
+        return self._encode("encode", texts, batch_size=batch_size)
+
+    def encode_queries(self, texts: Sequence[str], *, batch_size: int) -> DenseSparseBatch:
+        return self._encode("encode_queries", texts, batch_size=batch_size)
+
+    def _encode(
+        self, method_name: str, texts: Sequence[str], *, batch_size: int
+    ) -> DenseSparseBatch:
         try:
-            output: Any = self._model.encode(
+            method = getattr(self._model, method_name)
+            output: Any = method(
                 list(texts),
                 batch_size=batch_size,
                 max_length=self.max_length,
