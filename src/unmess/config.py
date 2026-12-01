@@ -20,7 +20,16 @@ class Settings(BaseSettings):
     text_model: str = "qwen3"
     vision_model: str = "qwen2.5vl"
     docling_artifacts_path: Path = Path.home() / ".cache/docling/models"
-    embed_model: str = "bge-m3"
+    embed_enabled: bool = False
+    embed_model: str = "BAAI/bge-m3"
+    embed_model_revision: str = "5617a9f61b028005a4858fdac845db406aefb181"
+    embed_model_path: Path = Path(".cache/unmess/embeddings/bge-m3")
+    embed_dense_dimension: int = Field(default=1024, gt=0)
+    embed_sparse_dimension: int = Field(default=250002, gt=0)
+    embed_batch_size: int = Field(default=8, gt=0, le=256)
+    embed_max_length: int = Field(default=8192, gt=0, le=8192)
+    embed_device: str = "cpu"
+    embed_use_fp16: bool = False
     rerank_enabled: bool = False
     parser_text_density_threshold: float = Field(default=0.12, ge=0, le=1)
     parser_image_coverage_threshold: float = Field(default=0.70, ge=0, le=1)
@@ -57,7 +66,14 @@ class Settings(BaseSettings):
             raise ValueError("redis_url must use redis:// or rediss://")
         return value
 
-    @field_validator("text_model", "vision_model", "embed_model", "qdrant_collection")
+    @field_validator(
+        "text_model",
+        "vision_model",
+        "embed_model",
+        "embed_model_revision",
+        "embed_device",
+        "qdrant_collection",
+    )
     @classmethod
     def nonempty(cls, value: str) -> str:
         if not value.strip():

@@ -78,7 +78,7 @@ That is the path exercised by the demo. Other adapters, page-quality signals, ta
 | Available in this repository | Still to build |
 | --- | --- |
 | PyMuPDF adapter, optional Docling and local vision adapters, page routing and quality signals | A complete ingestion service and background jobs |
-| Structure-aware chunks, conservative table stitching, source page and region records | Hybrid retrieval, answer citations, and local reranking |
+| Structure-aware chunks, conservative table stitching, source provenance, and optional local dense/sparse encoding | Hybrid search, answer citations, and local reranking |
 | Synthetic corpora, evaluation harnesses, and development reports | Review UI, MCP tools, and real-document validation results |
 
 The [roadmap](ROADMAP.md) describes the planned sequence. Measurements so far use synthetic data and have [known limitations](EVAL.md); they are not production accuracy or speed claims. Optional parsers and local models require extra setup. The demo above deliberately avoids them.

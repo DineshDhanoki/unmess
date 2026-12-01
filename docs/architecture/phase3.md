@@ -25,3 +25,14 @@ only chunks citing that page.
 Optional contextualization is disabled by default. When enabled, it calls the configured local
 Ollama text model and caches the one-line result by chunk content hash. Document content is not
 sent to a remote service.
+
+Dense and sparse encoding is also disabled by default. The encoder consumes a versioned text
+representation and retains the complete source chunk beside its vectors. Text chunks embed their
+section, optional local context, and Markdown. Table chunks additionally embed canonical structured
+JSON so neither the readable nor structured form is silently discarded. The BGE-M3 adapter loads
+only from a configured local directory with offline modes forced; model/revision, dimensions, and
+representation version travel with every result. Index persistence and retrieval are intentionally
+left to the next Phase 3b issue.
+
+Operator setup and the evidence boundary are documented in
+[`docs/local-embeddings.md`](../local-embeddings.md).

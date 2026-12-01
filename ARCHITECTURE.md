@@ -10,8 +10,9 @@ component may make non-localhost network calls during document processing.
 ## Target data flow
 
 This is the intended end-to-end design, not a description of a running service. The repository
-currently contains parsing, routing, quality, chunking, provenance, and evaluation components.
-The API, asynchronous ingestion service, retrieval pipeline, UI, and MCP surface remain planned.
+currently contains parsing, routing, quality, chunking, provenance, optional local embedding, and
+evaluation components. The API, asynchronous ingestion service, vector persistence/search, UI, and
+MCP surface remain planned.
 
 1. FastAPI validates an ingestion request, stores the source safely, enqueues an Arq job, and
    immediately returns a job identifier.
@@ -34,7 +35,8 @@ The API, asynchronous ingestion service, retrieval pipeline, UI, and MCP surface
 - `src/unmess/quality`: scoring signals and review gates.
 - `src/unmess/chunking`: document-aware chunks and table representations.
 - `src/unmess/provenance`: citation records and source highlighting.
-- `src/unmess/embeddings`, `store`, `retrieval`: vectors, persistence, fusion, and reranking.
+- `src/unmess/embeddings`: offline dense/sparse contracts and the optional local BGE-M3 adapter.
+- `src/unmess/store`, `retrieval`: dedupe plus planned vector persistence, fusion, and reranking.
 - `src/unmess/api`, `workers`: thin request layer and asynchronous CPU/GPU work.
 - `src/unmess/mcp_server`, `ui`: agent and human workflows.
 - `eval`: synthetic ground truth, baselines, metrics, and reproducible reports.
@@ -47,6 +49,16 @@ hardcoded. Qdrant and Redis are the only active Phase 0 Compose services; applic
 are defined under the `app` profile for later phases.
 
 See the accepted records in `docs/decisions/` for architectural rationale.
+
+## Phase 3 chunks and local embeddings
+
+Structure-aware chunks retain their full source provenance. Optional encoding uses one versioned
+representation for both BGE-M3 outputs and keeps the source `ChunkRecord` beside the vectors. Table
+representations include readable Markdown and canonical structured JSON. Model loading is disabled
+by default and requires a pre-populated local directory; the runtime forces offline dependency
+modes. Provider, pinned model revision, vector dimensions, representation version, and
+representation hash are explicit metadata. Qdrant persistence, RRF search, and retrieval-quality
+claims are not implemented by this slice.
 
 ## Phase 2 page routing and quality
 

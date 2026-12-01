@@ -29,6 +29,10 @@ def test_settings_env_and_threshold_validation(monkeypatch: pytest.MonkeyPatch) 
         Settings(redis_url="https://example.com")
     with pytest.raises(ValidationError):
         Settings(chunk_target_tokens=50, chunk_overlap_tokens=50)
+    with pytest.raises(ValidationError):
+        Settings(embed_dense_dimension=0)
+    with pytest.raises(ValidationError):
+        Settings(embed_max_length=8193)
 
 
 def test_settings_cover_env_example() -> None:
