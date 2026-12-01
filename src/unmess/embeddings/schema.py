@@ -51,3 +51,11 @@ class EncodedChunk:
     sparse: SparseVector
     metadata: EmbeddingMetadata
     representation_hash: str
+
+
+@dataclass(frozen=True)
+class EncodedQuery:
+    dense: tuple[float, ...]
+    sparse: SparseVector
+    metadata: EmbeddingMetadata
+    query_hash: str

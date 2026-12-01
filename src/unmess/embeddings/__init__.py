@@ -12,6 +12,7 @@ from unmess.embeddings.schema import (
     DenseSparseBatch,
     EmbeddingMetadata,
     EncodedChunk,
+    EncodedQuery,
     SparseVector,
 )
 
@@ -20,6 +21,7 @@ __all__ = [
     "DenseSparseBatch",
     "EmbeddingMetadata",
     "EncodedChunk",
+    "EncodedQuery",
     "EncoderDisabled",
     "EncoderUnavailable",
     "EncodingError",

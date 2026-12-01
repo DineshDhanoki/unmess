@@ -28,11 +28,15 @@ def test_settings_env_and_threshold_validation(monkeypatch: pytest.MonkeyPatch) 
     with pytest.raises(ValidationError):
         Settings(redis_url="https://example.com")
     with pytest.raises(ValidationError):
+        Settings.model_validate({"qdrant_url": "https://example.com"})
+    with pytest.raises(ValidationError):
         Settings(chunk_target_tokens=50, chunk_overlap_tokens=50)
     with pytest.raises(ValidationError):
         Settings(embed_dense_dimension=0)
     with pytest.raises(ValidationError):
         Settings(embed_max_length=8193)
+    with pytest.raises(ValidationError):
+        Settings(retrieval_rrf_k=0)
 
 
 def test_settings_cover_env_example() -> None:

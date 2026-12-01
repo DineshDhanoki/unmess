@@ -69,6 +69,7 @@ class FakeBackend:
         self.batch = batch
         self.texts: list[str] = []
         self.batch_size = 0
+        self.query_calls = 0
 
     def encode(self, texts: Sequence[str], *, batch_size: int) -> DenseSparseBatch:
         self.texts = list(texts)
@@ -79,6 +80,10 @@ class FakeBackend:
             dense=tuple((0.1, 0.2, 0.3) for _text in texts),
             sparse=tuple({12: 0.4, 3: 0.8} for _text in texts),
         )
+
+    def encode_queries(self, texts: Sequence[str], *, batch_size: int) -> DenseSparseBatch:
+        self.query_calls += 1
+        return self.encode(texts, batch_size=batch_size)
 
 
 def _encoder(backend: FakeBackend) -> LocalChunkEncoder:
@@ -119,6 +124,21 @@ def test_table_representation_contains_markdown_and_canonical_json() -> None:
     assert "markdown:\n| Item | Amount |" in text
     assert "structured_table_json:\n" + chunk.structured_table.as_json() in text
     assert '"source_table_ids": ["table-1"]' in text
+
+
+def test_query_uses_validated_query_specific_backend_path() -> None:
+    backend = FakeBackend()
+    encoded = _encoder(backend).encode_query("  fictional total  ")
+
+    assert backend.texts == ["fictional total"]
+    assert backend.batch_size == 1
+    assert backend.query_calls == 1
+    assert encoded.dense == (0.1, 0.2, 0.3)
+    assert encoded.sparse.indices == (3, 12)
+    assert encoded.metadata.model == "test/model"
+
+    with pytest.raises(EncodingError, match="query must not be empty"):
+        _encoder(backend).encode_query("  ")
 
 
 def test_empty_content_and_invalid_backend_output_fail_explicitly() -> None:
@@ -182,6 +202,11 @@ def test_bge_adapter_forces_offline_local_inference(
             observed["encode"] = kwargs
             return {"dense_vecs": [[0.1, 0.2]], "lexical_weights": [{"7": 0.5}]}
 
+        def encode_queries(self, texts: list[str], **kwargs: Any) -> dict[str, object]:
+            observed["query_texts"] = texts
+            observed["query_encode"] = kwargs
+            return {"dense_vecs": [[0.2, 0.1]], "lexical_weights": [{"8": 0.6}]}
+
     model_path = tmp_path / "model"
     model_path.mkdir()
     monkeypatch.delenv("HF_HUB_OFFLINE", raising=False)
@@ -198,6 +223,7 @@ def test_bge_adapter_forces_offline_local_inference(
         max_length=512,
     )
     result = backend.encode(["synthetic text"], batch_size=2)
+    query_result = backend.encode_queries(["synthetic query"], batch_size=1)
 
     assert observed["path"] == str(model_path.resolve())
     assert observed["constructor"] == {
@@ -213,5 +239,14 @@ def test_bge_adapter_forces_offline_local_inference(
         "return_colbert_vecs": False,
     }
     assert result == DenseSparseBatch(dense=((0.1, 0.2),), sparse=({7: 0.5},))
+    assert query_result == DenseSparseBatch(dense=((0.2, 0.1),), sparse=({8: 0.6},))
+    assert observed["query_texts"] == ["synthetic query"]
+    assert observed["query_encode"] == {
+        "batch_size": 1,
+        "max_length": 512,
+        "return_dense": True,
+        "return_sparse": True,
+        "return_colbert_vecs": False,
+    }
     assert os.environ["HF_HUB_OFFLINE"] == "1"
     assert os.environ["TRANSFORMERS_OFFLINE"] == "1"
