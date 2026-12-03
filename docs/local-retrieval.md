@@ -55,6 +55,9 @@ score(point) = sum(1 / (k + zero_based_rank))
 Only rank positions contribute to the fused score. Results retain dense/sparse ranks and raw scores
 for inspection. `k=60` is a transparent baseline, not a tuned claim.
 
+Optional local cross-encoder reranking is a separate bounded layer so this baseline remains
+available on disabled or failed model paths. See [`local-reranking.md`](local-reranking.md).
+
 ## Tests
 
 The normal suite exercises the real Qdrant client in its in-memory mode. To run the live integration

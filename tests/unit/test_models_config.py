@@ -37,6 +37,10 @@ def test_settings_env_and_threshold_validation(monkeypatch: pytest.MonkeyPatch) 
         Settings(embed_max_length=8193)
     with pytest.raises(ValidationError):
         Settings(retrieval_rrf_k=0)
+    with pytest.raises(ValidationError):
+        Settings(rerank_candidate_limit=0)
+    with pytest.raises(ValidationError):
+        Settings(rerank_model=" ")
 
 
 def test_settings_cover_env_example() -> None:

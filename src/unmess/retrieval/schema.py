@@ -109,3 +109,6 @@ class SearchHit:
     sparse_rank: int | None
     dense_score: float | None
     sparse_score: float | None
+    fused_rank: int | None = None
+    rerank_score: float | None = None
+    rerank_rank: int | None = None

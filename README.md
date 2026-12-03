@@ -9,7 +9,7 @@
 
 An invoice says the total is **INR 10,000**. But what if a table continues onto the next page, a line was missed, or two tables were joined by mistake? A plausible number is not enough. Someone needs to see the source that produced it.
 
-Unmess is an open-source Python project building that evidence trail. It uses existing parsers, keeps page locations attached to extracted chunks, and tests where document processing fails. The mission is to make private document answers easier to **check**, not merely easier to generate. Today you can run extraction, chunking, provenance, and evaluation code. Private search, an API, and a review UI are future work.
+Unmess is an open-source Python project building that evidence trail. It uses existing parsers, keeps page locations attached to extracted chunks, and tests where document processing fails. The mission is to make private document answers easier to **check**, not merely easier to generate. Today you can run extraction, chunking, provenance, evaluation, and optional local retrieval components. A complete search API and review UI are future work.
 
 ## See the evidence, then try it
 
@@ -78,7 +78,7 @@ That is the path exercised by the demo. Other adapters, page-quality signals, ta
 | Available in this repository | Still to build |
 | --- | --- |
 | PyMuPDF adapter, optional Docling and local vision adapters, page routing and quality signals | A complete ingestion service and background jobs |
-| Structure-aware chunks, conservative table stitching, source provenance, optional local encoding, and Qdrant hybrid RRF search | Retrieval evaluation, answer-generation APIs, and local reranking |
+| Structure-aware chunks, conservative table stitching, source provenance, optional local encoding, Qdrant hybrid RRF search, and optional local reranking | Retrieval evaluation and answer-generation APIs |
 | Synthetic corpora, evaluation harnesses, and development reports | Review UI, MCP tools, and real-document validation results |
 
 The [roadmap](ROADMAP.md) describes the planned sequence. Measurements so far use synthetic data and have [known limitations](EVAL.md); they are not production accuracy or speed claims. Optional parsers and local models require extra setup. The demo above deliberately avoids them.
