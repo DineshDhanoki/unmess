@@ -133,6 +133,7 @@ def test_hybrid_search_fuses_ranks_and_round_trips_table_citations() -> None:
     assert [hit.chunk.chunk_id for hit in hits] == ["b", "a"]
     assert hits[0].dense_rank == 2
     assert hits[0].sparse_rank == 1
+    assert hits[0].fused_rank == 1
     assert hits[0].document_id == "doc-1"
     assert hits[0].chunk == sparse_first.chunk
     assert hits[0].chunk.structured_table is not None

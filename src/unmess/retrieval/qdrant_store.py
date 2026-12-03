@@ -245,6 +245,7 @@ class QdrantChunkStore:
                     sparse_rank=rank.sparse_rank,
                     dense_score=dense_point.score if dense_point is not None else None,
                     sparse_score=sparse_point.score if sparse_point is not None else None,
+                    fused_rank=len(hits) + 1,
                 )
             )
         return hits

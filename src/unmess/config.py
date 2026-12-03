@@ -37,6 +37,13 @@ class Settings(BaseSettings):
     embed_device: str = "cpu"
     embed_use_fp16: bool = False
     rerank_enabled: bool = False
+    rerank_model: str = "BAAI/bge-reranker-v2-m3"
+    rerank_model_revision: str = "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    rerank_model_path: Path = Path(".cache/unmess/rerankers/bge-reranker-v2-m3")
+    rerank_candidate_limit: int = Field(default=20, gt=0, le=100)
+    rerank_batch_size: int = Field(default=8, gt=0, le=128)
+    rerank_max_length: int = Field(default=512, gt=0, le=8192)
+    rerank_device: str = "cpu"
     parser_text_density_threshold: float = Field(default=0.12, ge=0, le=1)
     parser_image_coverage_threshold: float = Field(default=0.70, ge=0, le=1)
     parser_table_likelihood_threshold: float = Field(default=0.55, ge=0, le=1)
@@ -78,6 +85,9 @@ class Settings(BaseSettings):
         "embed_model",
         "embed_model_revision",
         "embed_device",
+        "rerank_model",
+        "rerank_model_revision",
+        "rerank_device",
         "qdrant_collection",
         "qdrant_dense_vector_name",
         "qdrant_sparse_vector_name",

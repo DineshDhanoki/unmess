@@ -42,5 +42,11 @@ component ranks/scores and reconstruct the original citation provenance. Incompa
 schemas fail without destructive recreation. See [`docs/local-retrieval.md`](../local-retrieval.md)
 for setup, retry limitations, and the live integration command.
 
+Optional reranking is applied after RRF, outside the Qdrant adapter. It scores only a configurable
+candidate prefix using query/chunk text, preserves the fused ordering metadata and citations, and
+returns the untouched RRF order with an explicit fallback status if the local model cannot load or
+infer. Reranker latency is recorded separately. See
+[`docs/local-reranking.md`](../local-reranking.md).
+
 Operator setup and the evidence boundary are documented in
 [`docs/local-embeddings.md`](../local-embeddings.md).

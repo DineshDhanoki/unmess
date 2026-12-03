@@ -37,7 +37,7 @@ service, UI, and MCP surface remain planned.
 - `src/unmess/provenance`: citation records and source highlighting.
 - `src/unmess/embeddings`: offline dense/sparse contracts and the optional local BGE-M3 adapter.
 - `src/unmess/store`: in-memory hash/dedupe planning.
-- `src/unmess/retrieval`: Qdrant persistence, dense/sparse search, and RRF; reranking is planned.
+- `src/unmess/retrieval`: Qdrant persistence, dense/sparse search, RRF, and optional local reranking.
 - `src/unmess/api`, `workers`: thin request layer and asynchronous CPU/GPU work.
 - `src/unmess/mcp_server`, `ui`: agent and human workflows.
 - `eval`: synthetic ground truth, baselines, metrics, and reproducible reports.
