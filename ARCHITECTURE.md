@@ -51,6 +51,15 @@ are defined under the `app` profile for later phases.
 
 See the accepted records in `docs/decisions/` for architectural rationale.
 
+## Untrusted input boundary
+
+Future ingestion entry points must call the subprocess-backed PDF inspection contract before
+parsing. It rejects invalid signatures, encrypted or malformed files, and configured byte, page,
+geometry, pixel, and time limits without exposing source paths or contents in errors. This is a
+preflight boundary, not a complete parser sandbox; Phase 4 must add managed-file staging, hash
+verification, parser resource isolation, cancellation, and cleanup. See
+[`docs/untrusted-pdf-boundary.md`](docs/untrusted-pdf-boundary.md).
+
 ## Phase 3 chunks and local embeddings
 
 Structure-aware chunks retain their full source provenance. Optional encoding uses one versioned

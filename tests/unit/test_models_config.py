@@ -41,6 +41,12 @@ def test_settings_env_and_threshold_validation(monkeypatch: pytest.MonkeyPatch) 
         Settings(rerank_candidate_limit=0)
     with pytest.raises(ValidationError):
         Settings(rerank_model=" ")
+    with pytest.raises(ValidationError):
+        Settings(document_max_bytes=0)
+    with pytest.raises(ValidationError):
+        Settings(document_max_pages=10001)
+    with pytest.raises(ValidationError):
+        Settings(document_inspection_timeout_s=0)
 
 
 def test_settings_cover_env_example() -> None:
