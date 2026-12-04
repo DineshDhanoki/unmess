@@ -13,6 +13,11 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     api_host: str = "0.0.0.0"
     api_port: int = Field(default=8000, ge=1, le=65535)
+    document_max_bytes: int = Field(default=100 * 1024 * 1024, gt=0)
+    document_max_pages: int = Field(default=500, gt=0, le=10000)
+    document_max_page_pixels: int = Field(default=40_000_000, gt=0)
+    document_max_total_pixels: int = Field(default=500_000_000, gt=0)
+    document_inspection_timeout_s: float = Field(default=10.0, gt=0, le=300)
     redis_url: str = "redis://localhost:6379/0"
     qdrant_url: HttpUrl = HttpUrl("http://localhost:6333")
     qdrant_collection: str = "unmess_chunks"
