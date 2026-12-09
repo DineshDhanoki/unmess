@@ -17,13 +17,15 @@ DATASET = ROOT / "eval/datasets"
 
 
 def test_dataset_manifest_ground_truth_and_size() -> None:
-    manifest = json.loads((DATASET / "MANIFEST.json").read_text())
+    manifest = json.loads((DATASET / "MANIFEST.json").read_text(encoding="utf-8"))
     assert manifest["seed"] == SEED
     assert len(manifest["documents"]) == 86
     assert sum(path.stat().st_size for path in DATASET.rglob("*") if path.is_file()) < 25_000_000
     for category in CATEGORIES:
         truths = [
-            GroundTruth.model_validate_json((DATASET / item["ground_truth"]).read_text())
+            GroundTruth.model_validate_json(
+                (DATASET / item["ground_truth"]).read_text(encoding="utf-8")
+            )
             for item in manifest["documents"]
             if item["document_id"].startswith(f"synthetic-{category}-") and item["split"] == "dev"
         ]
@@ -62,7 +64,7 @@ def test_regenerate_one_pdf(category: str, index: int) -> None:
 
 
 def test_all_pdf_hashes_and_baseline_run() -> None:
-    manifest = json.loads((DATASET / "MANIFEST.json").read_text())
+    manifest = json.loads((DATASET / "MANIFEST.json").read_text(encoding="utf-8"))
     assert all(
         hashlib.sha256((DATASET / item["pdf"]).read_bytes()).hexdigest() == item["sha256"]
         for item in manifest["documents"]
@@ -75,7 +77,7 @@ def test_all_pdf_hashes_and_baseline_run() -> None:
 
 
 def test_dev_manifest_validation_never_reads_test_truth(monkeypatch: pytest.MonkeyPatch) -> None:
-    manifest = json.loads((DATASET / "MANIFEST.json").read_text())
+    manifest = json.loads((DATASET / "MANIFEST.json").read_text(encoding="utf-8"))
     forbidden = {
         DATASET / item["ground_truth"] for item in manifest["documents"] if item["split"] == "test"
     }
@@ -92,7 +94,7 @@ def test_dev_manifest_validation_never_reads_test_truth(monkeypatch: pytest.Monk
 
 def test_merged_heading_geometry_is_generator_owned_and_split_invariant() -> None:
     font = DATASET / ".font-cache/NotoSansDevanagari.ttf"
-    manifest = json.loads((DATASET / "MANIFEST.json").read_text())
+    manifest = json.loads((DATASET / "MANIFEST.json").read_text(encoding="utf-8"))
     entries = {item["document_id"]: item for item in manifest["documents"]}
     boxes = []
     for index, expected_split in ((0, "dev"), (1, "test")):
