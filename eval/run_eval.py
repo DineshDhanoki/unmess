@@ -131,7 +131,7 @@ def _settings(split: Literal["dev", "test"]) -> Settings:
 def _validate_manifest(
     dataset: Path, split: Literal["dev", "test"]
 ) -> tuple[list[GroundTruth], dict[str, Any]]:
-    manifest: dict[str, Any] = json.loads((dataset / "MANIFEST.json").read_text())
+    manifest: dict[str, Any] = json.loads((dataset / "MANIFEST.json").read_text(encoding="utf-8"))
     truths: list[GroundTruth] = []
     for item in manifest["documents"]:
         if item["split"] != split:
@@ -139,7 +139,9 @@ def _validate_manifest(
         pdf = dataset / item["pdf"]
         if hashlib.sha256(pdf.read_bytes()).hexdigest() != item["sha256"]:
             raise ValueError(f"PDF hash mismatch: {pdf}")
-        truth = GroundTruth.model_validate_json((dataset / item["ground_truth"]).read_text())
+        truth = GroundTruth.model_validate_json(
+            (dataset / item["ground_truth"]).read_text(encoding="utf-8")
+        )
         if (
             truth.source_file != item["pdf"]
             or truth.content_hash != item["sha256"]
@@ -1233,7 +1235,7 @@ def main() -> None:
     parser.add_argument("--refresh-vlm-merged-dev", action="store_true")
     args = parser.parse_args()
     if args.render_only:
-        result = json.loads((args.output_dir / "latest.json").read_text())
+        result = json.loads((args.output_dir / "latest.json").read_text(encoding="utf-8"))
         result["metadata"]["libraries"] = _library_versions()
         result["cold_timing"] = _phase2e_cold()
         (args.output_dir / "latest.json").write_text(json.dumps(result, indent=2) + "\n")
@@ -1248,7 +1250,7 @@ def main() -> None:
     if args.refresh_unmess_dev:
         if args.split != "dev":
             raise RuntimeError("incremental refresh is DEV-only")
-        result = json.loads((args.output_dir / "latest.json").read_text())
+        result = json.loads((args.output_dir / "latest.json").read_text(encoding="utf-8"))
         settings = _settings("dev")
         truths, _manifest = _validate_manifest(args.dataset, "dev")
         adapter = UnmessParsing(settings)
@@ -1271,7 +1273,7 @@ def main() -> None:
     if args.refresh_vlm_merged_dev:
         if args.split != "dev":
             raise RuntimeError("targeted VLM refresh is DEV-only")
-        result = json.loads((args.output_dir / "latest.json").read_text())
+        result = json.loads((args.output_dir / "latest.json").read_text(encoding="utf-8"))
         settings = _settings("dev")
         truths, _manifest = _validate_manifest(args.dataset, "dev")
         affected = [truth for truth in truths if truth.document_id in VLM_MERGED_REFRESH_IDS]
