@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unmess"
+  short_description: "Turn local PDFs into citable structured chunks"
+  default_prompt: "Use $unmess to extract citable chunks from this local PDF."

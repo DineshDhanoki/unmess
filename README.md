@@ -73,6 +73,29 @@ Extracted total + optional highlighted preview
 
 That is the path exercised by the demo. Other adapters, page-quality signals, table stitching, and synthetic evaluation code are also in the repository; they are not all exercised by this one command. The [architecture](ARCHITECTURE.md) explains how the pieces fit together, and the [evaluation notes](EVAL.md) explain what the current experiments can and cannot show.
 
+## Use Unmess as an agent skill
+
+The root [SKILL.md](SKILL.md) teaches compatible coding agents to run the same local extraction
+path on an explicitly selected PDF and return citable JSON. The skill keeps document content local,
+refuses implicit overwrites, applies bounded PDF inspection, and flags pages without embedded text
+for review. It does not claim OCR support for scan-only documents.
+
+Run the skill entry point directly:
+
+```bash
+uv run python scripts/process_pdf.py /absolute/path/input.pdf \
+  --output /absolute/path/unmess-output.json
+```
+
+Build the small marketplace archive with only the required runtime modules and locked dependencies:
+
+```bash
+uv run python scripts/build_agensi_skill.py --output unmess-agensi-skill.zip
+```
+
+The generated ZIP places `SKILL.md` at its root and uses a minimal locked runtime instead of
+carrying the repository's development and optional integration dependencies.
+
 ## The project, honestly
 
 | Available in this repository | Still to build |
