@@ -1,24 +1,28 @@
 # Phase 3b retrieval evaluation criteria
 
-These criteria are registered before any Phase 3b result was produced. They apply to the
-DEV split only. The TEST split stays sealed: its ground truth and numbers must not be read
-until a `freeze-v2` is approved, exactly as in [`phase3-criteria.md`](phase3-criteria.md).
+This is the v2 protocol, registered before producing v2 results. It replaces the invalid v1
+retrieval unit, where each document produced one whole-document chunk. It applies to DEV only.
+The original TEST split is contaminated because its ground truth was viewed during development;
+it must never be used as confirmation evidence. The replacement procedure is registered in
+[`phase3b-test-freeze.md`](phase3b-test-freeze.md).
 
-Registered query set: `eval_phase3b/queries_dev_v1.json`
+Registered query set: `eval_phase3b/queries_dev_v2.json`
 
 ```text
-queries_sha256: b5ccecae0c41f234e69afd63d01bec66e72cf2d8b4e33e74d406e1bb597551b3
+queries_sha256: 08cf7634488267a9b3de683aa97d1a88ece4175d580664439c0190732d510819
 ```
 
-Changing the query file, the thresholds below, or the metric definitions after results exist
-requires a new version (`queries_dev_v2`, criteria v2) and a note in the report. Nothing may be
+Changing the query file, the thresholds below, or the metric definitions after v2 results exist
+requires a new version (`queries_dev_v3`, criteria v3) and a note in the report. Nothing may be
 tuned on these results and then reported as a confirmed gain.
 
 ## What is measured
 
 - **Pool.** 27 DEV documents in six categories whose visible document code is unique to one
   document: `bilingual`, `clean`, `gst_invoice`, `merged_table`, `receipt`, `spanning_table`.
-  Pages are parsed by PyMuPDF and chunked by the structure-aware chunker. Four DEV categories
+  Pages are parsed by PyMuPDF and chunked by the shipped structure-aware chunker with an
+  8-word target and zero overlap. Every document must produce multiple source-aligned chunks,
+  including separate table-row candidates where the parser exposes rows as blocks. Four DEV categories
   are excluded from both the pool and the queries because their text or code duplicates
   another document, which makes "the correct document" ambiguous: `scan`,
   `fake_text_layer_scan`, `broken_text_layer`, `mixed_pages`. They belong to the parsing
@@ -27,16 +31,19 @@ tuned on these results and then reported as a confirmed gain.
   256 **hard** queries of five types (`code_nosep`, `vendor_category`, `hinglish`, `hindi`,
   `table_item`). Every hard query identifies exactly one document by a generator-checked key
   and never contains the full document code.
-- **Systems.** `bm25_fixed` (16-word windows, 3-word overlap), `bm25_unmess` (structure-aware
+- **Systems.** `bm25_fixed` (8-word windows, zero overlap), `bm25_unmess` (structure-aware
   chunks), `dense`, `sparse`, `hybrid_rrf`, `hybrid_rerank`. The model systems use the shipped
   Qdrant store and `LocalReranker` with the pinned BGE-M3 and `bge-reranker-v2-m3` revisions.
-- **Relevance.** A retrieved chunk is relevant only if it belongs to the correct document,
-  cites an answering page, and its bounding box intersects the reference answer region.
+- **Relevance.** A retrieved chunk is relevant only if it contains the reference answer, belongs
+  to the correct document, cites an answering page, and its bounding box intersects the exact
+  answer region. Table-item queries additionally require the named row label and answer value
+  in the same chunk. Finding the right document or page alone earns no chunk-recall credit.
 - **Metrics.** Recall@1/3/10 and MRR@10 per query, averaged. Document-level 95% bootstrap
   intervals (2,000 resamples, seed 20261010) for hard-query recall@3 and MRR@10.
 - **Grounding, no LLM.** Level 1 `context_hit@k`: a top-k chunk of the correct document
   contains the reference answer text. Level 2 `citation_correct@1`: the top chunk is in the
-  correct document and its page and box match the reference answer location. `grounded@1`
+  correct document, contains the required answer evidence, and its page and box match the
+  reference answer location. `grounded@1`
   requires both. `wrong_document_value@1` counts a top chunk from another document that
   contains the answer string.
 
@@ -66,5 +73,7 @@ metric. Latency (median and p95 per query, CPU) is reported but not gated.
   may not transfer to real invoices, and no real-document claim may be drawn from this report.
 - Pools are small (27 documents). Recall@10 is close to saturated by construction; recall@1,
   MRR@10, and the per-type tables carry the signal.
+- The 8-word target is evaluation-specific because the synthetic documents are unusually short;
+  it is not a recommended production default. Both lexical baselines receive the same word budget.
 - Hindi and Hinglish queries cover only the categories with a natural Hindi phrase
   (`bilingual`, `gst_invoice`, `receipt`).

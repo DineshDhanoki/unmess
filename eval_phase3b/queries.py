@@ -3,7 +3,8 @@
 The original ground-truth questions all contain the document code, so exact keyword matching
 solves them. This module derives harder queries from the *same* DEV facts, pages, and answer
 boxes. Each query must still identify exactly one document; `validate_queries` enforces that.
-The TEST split is never opened.
+The runner opens only DEV data. The original TEST split is considered contaminated and is not
+valid confirmation evidence; see ``docs/eval/phase3b-test-freeze.md``.
 """
 
 from __future__ import annotations
@@ -17,8 +18,8 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent
 DATASET_ROOT = ROOT.parent / "eval" / "datasets"
-DEFAULT_QUERIES = ROOT / "queries_dev_v1.json"
-GENERATOR_VERSION = "1.0.0"
+DEFAULT_QUERIES = ROOT / "queries_dev_v2.json"
+GENERATOR_VERSION = "2.0.0"
 SPLIT = "dev"
 
 # Categories whose visible code and text are unique to one document. The remaining DEV
@@ -82,6 +83,7 @@ class QueryRecord:
     fact: str
     answer: str
     answer_aliases: tuple[str, ...]
+    evidence_anchors: tuple[str, ...]
     answering_pages: tuple[int, ...]
     answer_bboxes: tuple[dict[str, float | int], ...]
     code: str
@@ -98,6 +100,7 @@ class QueryRecord:
             "fact": self.fact,
             "answer": self.answer,
             "answer_aliases": list(self.answer_aliases),
+            "evidence_anchors": list(self.evidence_anchors),
             "answering_pages": list(self.answering_pages),
             "answer_bboxes": [dict(box) for box in self.answer_bboxes],
             "code": self.code,
@@ -116,6 +119,7 @@ class QueryRecord:
             fact=str(value["fact"]),
             answer=str(value["answer"]),
             answer_aliases=tuple(str(item) for item in value["answer_aliases"]),
+            evidence_anchors=tuple(str(item) for item in value.get("evidence_anchors", [])),
             answering_pages=tuple(int(item) for item in value["answering_pages"]),
             answer_bboxes=tuple(dict(box) for box in value["answer_bboxes"]),
             code=str(value["code"]),
@@ -176,6 +180,7 @@ def _record(
     answer_fact: str | None = None,
 ) -> QueryRecord:
     source = doc.facts[answer_fact or fact]
+    item = _ITEM.search(str(source["question"])) if (answer_fact or fact) == "item_amount" else None
     return QueryRecord(
         query_id=f"{doc.document_id}:{kind}:{fact}",
         query_type=kind,
@@ -187,6 +192,7 @@ def _record(
         fact=fact,
         answer=str(source["answer"]),
         answer_aliases=tuple(str(alias) for alias in source["answer_aliases"]),
+        evidence_anchors=() if item is None else (f"Fake item {item.group(1)}",),
         answering_pages=tuple(int(page) for page in source["answering_pages"]),
         answer_bboxes=tuple(dict(box) for box in source["answer_bboxes"]),
         code=doc.code,
@@ -294,6 +300,8 @@ def validate_queries(queries: list[QueryRecord], documents: list[DevDocument]) -
             raise ValueError(f"unknown query type: {query.query_id}")
         if not query.answer_aliases or not query.answering_pages:
             raise ValueError(f"query has no answer evidence: {query.query_id}")
+        if query.fact == "item_amount" and not query.evidence_anchors:
+            raise ValueError(f"table query has no row anchor: {query.query_id}")
         if any(_contains_token(query.text, alias) for alias in query.answer_aliases):
             raise ValueError(f"query leaks its answer: {query.query_id}")
         if query.query_type == "original":
@@ -342,7 +350,9 @@ def file_sha256(path: Path = DEFAULT_QUERIES) -> str:
 def load_queries(path: Path = DEFAULT_QUERIES) -> list[QueryRecord]:
     payload = json.loads(path.read_text(encoding="utf-8"))
     if payload["split"] != SPLIT:
-        raise ValueError("only the DEV query set may be loaded")
+        raise ValueError("the DEV runner refuses all TEST query sets")
+    if payload.get("generator_version") != GENERATOR_VERSION:
+        raise ValueError(f"expected query generator version {GENERATOR_VERSION}")
     return [QueryRecord.from_json(item) for item in payload["queries"]]
 
 

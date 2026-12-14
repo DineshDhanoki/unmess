@@ -4,15 +4,20 @@
     uv run python -m eval_phase3b.run_dev --skip-models   # lexical systems only
 
 Systems that cannot run (model files or Qdrant missing) are reported as `unavailable` with a
-reason; they are never scored as zero and never silently dropped. The TEST split is not read.
+reason; they are never scored as zero and never silently dropped. The runner opens DEV only;
+the original TEST split is contaminated and excluded from confirmation use.
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.metadata
 import json
+import os
+import platform
 import statistics
+import subprocess
 import sys
 from collections import defaultdict
 from collections.abc import Sequence
@@ -23,7 +28,13 @@ from typing import Any
 from qdrant_client import QdrantClient
 
 from eval.metrics.bootstrap import document_bootstrap_ci
-from eval_phase3b.corpus import Corpus, Ranked, build_corpus
+from eval_phase3b.corpus import (
+    CHUNK_OVERLAP_WORDS,
+    CHUNK_TARGET_WORDS,
+    Corpus,
+    Ranked,
+    build_corpus,
+)
 from eval_phase3b.grounding import (
     citation_correct_at_1,
     context_hit,
@@ -77,6 +88,7 @@ HYBRID_MARGIN_OVER_BM25 = 0.05
 HYBRID_TOLERANCE_VS_COMPONENTS = 0.02
 RERANK_MRR_MARGIN = 0.02
 CITATION_FLOOR = 0.90
+RUN_STARTED = perf_counter()
 
 
 def _grade(query: QueryRecord, ranked: Sequence[Ranked]) -> dict[str, float]:
@@ -142,7 +154,9 @@ def _document_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ]
 
 
-def _system_report(rows: list[dict[str, Any]], latencies: list[float]) -> dict[str, Any]:
+def _system_report(
+    rows: list[dict[str, Any]], latencies: list[float], latency_scope: str
+) -> dict[str, Any]:
     hard = [row for row in rows if row["query_type"] in HARD_QUERY_TYPES]
     documents = _document_rows(hard)
     return {
@@ -157,6 +171,7 @@ def _system_report(rows: list[dict[str, Any]], latencies: list[float]) -> dict[s
             for metric in ("recall@3", "mrr@10")
         },
         "latency_ms": _latency(latencies),
+        "latency_scope": latency_scope,
     }
 
 
@@ -179,7 +194,14 @@ class ModelSetup:
 
 
 def _progress(message: str) -> None:
-    print(f"[{perf_counter():.0f}s] {message}", file=sys.stderr, flush=True)
+    print(f"[{perf_counter() - RUN_STARTED:.0f}s] {message}", file=sys.stderr, flush=True)
+
+
+def _qdrant_server_version(client: QdrantClient) -> str:
+    try:
+        return str(client.info().version)
+    except Exception:
+        return "in-memory-or-unreported"
 
 
 def prepare_models(
@@ -233,6 +255,7 @@ def prepare_models(
         "rerank_backend_loaded": active_reranker.backend is not None,
         "qdrant_collection": COLLECTION,
         "indexed_chunks": suite.indexed_chunks,
+        "qdrant_server_version": _qdrant_server_version(active_client),
     }
     return ModelSetup(suite, None, description)
 
@@ -276,7 +299,7 @@ def run_systems(
 
     systems: dict[str, Any] = {}
     for name in LEXICAL_SYSTEMS:
-        systems[name] = _system_report(rows[name], latencies[name])
+        systems[name] = _system_report(rows[name], latencies[name], "independent end-to-end search")
     for name in MODEL_SYSTEMS:
         if models.suite is None:
             systems[name] = _unavailable(models.reason or "models_not_requested")
@@ -286,7 +309,12 @@ def run_systems(
                 f"({models.suite.rerank_statuses})"
             )
         else:
-            systems[name] = _system_report(rows[name], latencies[name])
+            scope = (
+                "shared query encoding plus one hybrid Qdrant search"
+                if name != "hybrid_rerank"
+                else "shared query encoding and hybrid search plus cross-encoder reranking"
+            )
+            systems[name] = _system_report(rows[name], latencies[name], scope)
     return systems
 
 
@@ -394,6 +422,7 @@ def evaluate(
     documents_without_chunks = [
         doc_id for doc_id in corpus.document_ids if not corpus.chunks_for(doc_id)
     ]
+    chunks_per_document = [len(corpus.chunks_for(doc_id)) for doc_id in corpus.document_ids]
     return {
         "split": "dev",
         "queries_sha256": file_sha256(queries_path),
@@ -405,6 +434,8 @@ def evaluate(
             "unmess_chunks": len(corpus.chunks),
             "fixed_chunks": len(corpus.naive_chunks),
             "documents_without_chunks": documents_without_chunks,
+            "min_chunks_per_document": min(chunks_per_document, default=0),
+            "max_chunks_per_document": max(chunks_per_document, default=0),
             "excluded_categories": EXCLUDED_CATEGORIES,
         },
         "queries": {
@@ -414,8 +445,14 @@ def evaluate(
         "config": {
             "top_k": TOP_K,
             "bootstrap_seed": BOOTSTRAP_SEED,
-            "fixed_chunk_words": 16,
-            "fixed_chunk_overlap": 3,
+            "retrieval_unit": (
+                "source-aligned chunks with an 8-word target; fixed baseline uses the same budget"
+            ),
+            "fixed_chunk_words": CHUNK_TARGET_WORDS,
+            "fixed_chunk_overlap": CHUNK_OVERLAP_WORDS,
+            "structure_chunk_target_words": CHUNK_TARGET_WORDS,
+            "structure_chunk_overlap_words": CHUNK_OVERLAP_WORDS,
+            "runtime": runtime_metadata(),
             "models": models.description,
         },
         "systems": systems,
@@ -428,11 +465,45 @@ def _fmt(value: float | None) -> str:
     return "n/a" if value is None else f"{value:.3f}"
 
 
+def _memory_bytes() -> int | None:
+    try:
+        return int(os.sysconf("SC_PHYS_PAGES")) * int(os.sysconf("SC_PAGE_SIZE"))
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def _git_revision() -> str:
+    result = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        cwd=ROOT.parent,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    return result.stdout.strip() if result.returncode == 0 else "unavailable"
+
+
+def runtime_metadata() -> dict[str, Any]:
+    lock = ROOT.parent / "uv.lock"
+    return {
+        "os": platform.platform(),
+        "machine": platform.machine(),
+        "cpu": platform.processor() or platform.machine(),
+        "logical_cpu_count": os.cpu_count(),
+        "ram_bytes": _memory_bytes(),
+        "python": platform.python_version(),
+        "qdrant_client": importlib.metadata.version("qdrant-client"),
+        "uv_lock_sha256": hashlib.sha256(lock.read_bytes()).hexdigest(),
+        "git_revision": _git_revision(),
+    }
+
+
 def markdown(report: dict[str, Any]) -> str:
     lines = [
         "# Phase 3b DEV retrieval benchmark",
         "",
-        "Synthetic DEV data only. The TEST split was not read. These numbers describe a templated "
+        "Synthetic DEV data only. This runner opens DEV only. The original TEST split is marked "
+        "contaminated and is not valid confirmation evidence. These numbers describe a templated "
         "synthetic corpus and are **not** evidence about real documents.",
         "",
         f"- Queries file SHA-256: `{report['queries_sha256']}`",
@@ -442,6 +513,9 @@ def markdown(report: dict[str, Any]) -> str:
         f"- Queries: {report['queries']['total']} total, {report['queries']['hard']} hard "
         "(everything except `original`)",
         f"- Documents with zero chunks: {report['pool']['documents_without_chunks'] or 'none'}",
+        f"- Chunks per document: {report['pool']['min_chunks_per_document']} to "
+        f"{report['pool']['max_chunks_per_document']}",
+        f"- Retrieval unit: {report['config']['retrieval_unit']}",
         "",
         "Excluded categories (not in the pool or the queries):",
         "",
@@ -516,6 +590,8 @@ def markdown(report: dict[str, Any]) -> str:
     lines += [f"- {key}: `{value}`" for key, value in models.items()] or [
         "- model systems were not run"
     ]
+    lines += ["", "## Runtime metadata", ""]
+    lines += [f"- {key}: `{value}`" for key, value in report["config"]["runtime"].items()]
     lines += [
         "",
         "## Reading these numbers",
@@ -525,6 +601,8 @@ def markdown(report: dict[str, Any]) -> str:
         "questions cannot.",
         "- Dense, sparse, and hybrid share one Qdrant call per query; their latency is that "
         "shared encode plus search time. Rerank latency adds the cross-encoder time.",
+        "- Every system has a `latency_scope` field in JSON; dense-only and sparse-only are "
+        "rank views from the shared hybrid call, not independently timed requests.",
         "- The corpus is templated (one fictional vendor index appears in every category), "
         "so differences between systems may not transfer to real invoices.",
         "",

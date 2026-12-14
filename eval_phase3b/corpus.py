@@ -15,7 +15,17 @@ from unmess.models import BBox, Chunk
 from unmess.parsing.base import ParsedPage
 from unmess.parsing.pymupdf_parser import PyMuPDFParser
 
-CHUNKING = ChunkingConfig()
+# The production default (600 tokens) collapses these deliberately tiny synthetic documents into
+# one chunk and therefore cannot exercise chunk retrieval. Phase 3b v2 uses the same shipped
+# structure-aware chunker with a registered eight-token target and no overlap. The fixed baseline
+# uses the identical word budget so C1 compares retrieval units rather than whole documents with
+# windows.
+CHUNK_TARGET_WORDS = 8
+CHUNK_OVERLAP_WORDS = 0
+CHUNKING = ChunkingConfig(
+    target_tokens=CHUNK_TARGET_WORDS,
+    overlap_tokens=CHUNK_OVERLAP_WORDS,
+)
 
 
 @dataclass(frozen=True)
@@ -63,7 +73,15 @@ def build_corpus(documents: list[DevDocument]) -> Corpus:
         with pymupdf.open(doc.pdf) as pdf:
             page_count = len(pdf)
             for page in pdf:
-                naive.extend(fixed_chunks(page, doc.document_id, "pymupdf"))
+                naive.extend(
+                    fixed_chunks(
+                        page,
+                        doc.document_id,
+                        "pymupdf",
+                        size=CHUNK_TARGET_WORDS,
+                        overlap=CHUNK_OVERLAP_WORDS,
+                    )
+                )
         pages: list[ParsedPage] = [
             parser.parse_page(doc.pdf, number) for number in range(1, page_count + 1)
         ]

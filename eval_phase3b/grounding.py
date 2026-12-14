@@ -43,9 +43,18 @@ def answer_boxes(query: QueryRecord) -> list[BBox]:
     return [BBox.model_validate(box) for box in query.answer_bboxes]
 
 
+def has_answer_evidence(item: Ranked, query: QueryRecord) -> bool:
+    """Require the answer and, for table questions, the named row in the same chunk."""
+    return alias_in_text(query.answer_aliases, item.text) and all(
+        alias_in_text((anchor,), item.text) for anchor in query.evidence_anchors
+    )
+
+
 def is_relevant(item: Ranked, query: QueryRecord) -> bool:
-    """Right document, right page, and (when boxes exist) an intersecting source region."""
+    """Answer-bearing chunk in the right document, page, and source region."""
     if item.document_id != query.document_id:
+        return False
+    if not has_answer_evidence(item, query):
         return False
     if not set(item.page_numbers).intersection(query.answering_pages):
         return False
@@ -57,7 +66,7 @@ def is_relevant(item: Ranked, query: QueryRecord) -> bool:
 
 def context_hit(query: QueryRecord, ranked: Sequence[Ranked], k: int) -> bool:
     return any(
-        item.document_id == query.document_id and alias_in_text(query.answer_aliases, item.text)
+        item.document_id == query.document_id and has_answer_evidence(item, query)
         for item in ranked[:k]
     )
 
@@ -71,6 +80,8 @@ def wrong_document_value_at_1(query: QueryRecord, ranked: Sequence[Ranked]) -> b
 
 def citation_correct_at_1(query: QueryRecord, ranked: Sequence[Ranked]) -> bool:
     if not ranked or ranked[0].document_id != query.document_id:
+        return False
+    if not has_answer_evidence(ranked[0], query):
         return False
     answer = Answer(
         id=query.fact,

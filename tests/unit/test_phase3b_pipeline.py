@@ -10,8 +10,9 @@ import pytest
 from qdrant_client import QdrantClient
 
 from eval_phase3b import run_dev
-from eval_phase3b.corpus import build_corpus
-from eval_phase3b.queries import in_scope_dev_documents
+from eval_phase3b.corpus import Ranked, build_corpus
+from eval_phase3b.grounding import answer_boxes
+from eval_phase3b.queries import in_scope_dev_documents, load_queries
 from eval_phase3b.systems import ALL_SYSTEMS, ModelSuite
 from unmess.config import Settings
 from unmess.embeddings.encoder import LocalChunkEncoder
@@ -93,7 +94,23 @@ def test_corpus_every_in_scope_document_yields_chunks() -> None:
     corpus = build_corpus(in_scope_dev_documents())
     assert len(corpus.document_ids) == 27
     assert all(corpus.chunks_for(doc_id) for doc_id in corpus.document_ids)
+    assert min(len(corpus.chunks_for(doc_id)) for doc_id in corpus.document_ids) >= 2
     assert corpus.naive_chunks
+
+
+def test_wrong_chunk_in_correct_document_gets_document_credit_only() -> None:
+    query = load_queries()[0]
+    wrong = Ranked(
+        document_id=query.document_id,
+        chunk_id="wrong-region",
+        text="unrelated nearby content",
+        page_numbers=query.answering_pages,
+        bboxes=tuple(answer_boxes(query)),
+    )
+    grade = run_dev._grade(query, [wrong])
+    assert grade["document_recall@1"] == 1.0
+    assert grade["recall@1"] == 0.0
+    assert grade["citation_correct@1"] == 0.0
 
 
 def test_full_pipeline_with_fake_models_reports_every_system() -> None:
@@ -107,6 +124,9 @@ def test_full_pipeline_with_fake_models_reports_every_system() -> None:
         assert system["status"] == "evaluated", name
         assert system["hard"]["queries"] == 256
         assert system["overall"]["queries"] == 378
+        assert system["latency_scope"]
+    assert report["pool"]["min_chunks_per_document"] >= 2
+    assert report["config"]["runtime"]["git_revision"]
     assert set(report["criteria"]) >= {
         "C1_chunking_not_worse_than_fixed",
         "C2_hybrid_beats_bm25",

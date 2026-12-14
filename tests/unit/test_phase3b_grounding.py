@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import dataclasses
+
 from eval_phase3b.corpus import Ranked
 from eval_phase3b.grounding import (
     alias_in_text,
@@ -24,6 +26,7 @@ def _query() -> QueryRecord:
         fact="total",
         answer="10,000",
         answer_aliases=("10,000", "INR 10,000"),
+        evidence_anchors=(),
         answering_pages=(1,),
         answer_bboxes=({"page": 1, "x0": 0.1, "y0": 0.2, "x1": 0.7, "y1": 0.3},),
         code="FAKE-REC-00",
@@ -60,6 +63,7 @@ def test_relevance_requires_document_page_and_box() -> None:
     query = _query()
     assert is_relevant(_ranked("synthetic-receipt-00", "Total INR: 10,000"), query)
     assert not is_relevant(_ranked("synthetic-clean-00", "Total INR: 10,000"), query)
+    assert not is_relevant(_ranked("synthetic-receipt-00", "Seller: Demo Vendor 00"), query)
     assert not is_relevant(_ranked("synthetic-receipt-00", "x", page=2), query)
     assert not is_relevant(_ranked("synthetic-receipt-00", "x", box=(0.1, 0.6, 0.8, 0.9)), query)
 
@@ -95,3 +99,20 @@ def test_citation_check_needs_correct_document_page_and_overlapping_box() -> Non
         query, [_ranked("synthetic-receipt-00", "t", box=(0.1, 0.6, 0.8, 0.9))]
     )
     assert not citation_correct_at_1(query, [_ranked("synthetic-clean-00", "t"), good])
+
+
+def test_wrong_table_row_with_plausible_value_is_not_answer_evidence() -> None:
+    query = dataclasses.replace(
+        _query(),
+        fact="item_amount",
+        answer="500",
+        answer_aliases=("500",),
+        evidence_anchors=("Fake item 4",),
+    )
+    wrong_row = _ranked("synthetic-receipt-00", "Fake item 3 | 3 | 500")
+    correct_row = _ranked("synthetic-receipt-00", "Fake item 4 | 4 | 500")
+    assert not is_relevant(wrong_row, query)
+    assert not citation_correct_at_1(query, [wrong_row])
+    assert not context_hit(query, [wrong_row], 1)
+    assert is_relevant(correct_row, query)
+    assert citation_correct_at_1(query, [correct_row])

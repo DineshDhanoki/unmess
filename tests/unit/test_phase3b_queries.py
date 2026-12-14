@@ -83,6 +83,22 @@ def test_generation_reads_only_dev_ground_truth(monkeypatch: pytest.MonkeyPatch)
     assert not test_ground_truth.intersection(opened)
 
 
+def test_dev_loader_refuses_replacement_test_payload(tmp_path: Path) -> None:
+    payload = json.loads(DEFAULT_QUERIES.read_text(encoding="utf-8"))
+    payload["split"] = "phase3b-test-v2"
+    replacement = tmp_path / "queries_test_v2.json"
+    replacement.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="refuses all TEST"):
+        load_queries(replacement)
+
+
+def test_table_queries_register_the_exact_row_anchor() -> None:
+    table_queries = [query for query in load_queries() if query.fact == "item_amount"]
+    assert table_queries
+    assert all(len(query.evidence_anchors) == 1 for query in table_queries)
+    assert all(query.evidence_anchors[0] in query.text for query in table_queries)
+
+
 def test_excluded_categories_are_not_in_scope_and_have_reasons() -> None:
     assert not set(EXCLUDED_CATEGORIES) & set(IN_SCOPE_CATEGORIES)
     assert all(EXCLUDED_CATEGORIES.values())
