@@ -1,0 +1,20 @@
+[project]
+name = "unmess"
+version = "0.1.0"
+description = "Local PDF extraction runtime for the Unmess agent skill"
+readme = { text = "Bundled runtime for the Unmess local-PDF agent skill.", content-type = "text/markdown" }
+requires-python = ">=3.11,<3.13"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Unmess contributors" }]
+dependencies = [
+  "pydantic>=2.9,<3",
+  "pydantic-settings>=2.5,<3",
+  "pymupdf>=1.24,<2",
+]
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/unmess"]
